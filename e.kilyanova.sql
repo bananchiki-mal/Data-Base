@@ -1,0 +1,395 @@
+--
+-- PostgreSQL database dump
+--
+
+\restrict R5DvIshj6vedBTBpIR70FoLZ6dcUadnDCzHPQZLU1K2aVXG1T2BysYZdIR3xa04
+
+-- Dumped from database version 18.6
+-- Dumped by pg_dump version 18.4
+
+-- Started on 2026-12-06 17:59:47
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 220 (class 1259 OID 49403)
+-- Name: author; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.author (
+    author_id bigint NOT NULL,
+    last_name text NOT NULL,
+    first_name text NOT NULL,
+    country text
+);
+
+
+ALTER TABLE public.author OWNER TO postgres;
+
+--
+-- TOC entry 219 (class 1259 OID 49402)
+-- Name: author_author_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+ALTER TABLE public.author ALTER COLUMN author_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.author_author_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 222 (class 1259 OID 49415)
+-- Name: book; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.book (
+    book_id bigint NOT NULL,
+    author_id bigint NOT NULL,
+    title text NOT NULL,
+    isbn text NOT NULL,
+    publish_year integer,
+    genre text NOT NULL,
+    CONSTRAINT book_publish_year_check CHECK (((publish_year >= 1500) AND (publish_year <= 2026)))
+);
+
+
+ALTER TABLE public.book OWNER TO postgres;
+
+--
+-- TOC entry 221 (class 1259 OID 49414)
+-- Name: book_book_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+ALTER TABLE public.book ALTER COLUMN book_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.book_book_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 226 (class 1259 OID 49448)
+-- Name: loan; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.loan (
+    loan_id bigint NOT NULL,
+    book_id bigint NOT NULL,
+    reader_id bigint NOT NULL,
+    loaned_at date NOT NULL,
+    due_date date NOT NULL,
+    returned_at date,
+    CONSTRAINT ck_loan_dates CHECK ((due_date > loaned_at)),
+    CONSTRAINT ck_loan_returned CHECK (((returned_at IS NULL) OR (returned_at >= loaned_at)))
+);
+
+
+ALTER TABLE public.loan OWNER TO postgres;
+
+--
+-- TOC entry 225 (class 1259 OID 49447)
+-- Name: loan_loan_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+ALTER TABLE public.loan ALTER COLUMN loan_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.loan_loan_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 224 (class 1259 OID 49432)
+-- Name: reader; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.reader (
+    reader_id bigint NOT NULL,
+    last_name text NOT NULL,
+    first_name text NOT NULL,
+    email text NOT NULL,
+    phone text,
+    registered_at date DEFAULT CURRENT_DATE NOT NULL
+);
+
+
+ALTER TABLE public.reader OWNER TO postgres;
+
+--
+-- TOC entry 223 (class 1259 OID 49431)
+-- Name: reader_reader_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+ALTER TABLE public.reader ALTER COLUMN reader_id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.reader_reader_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 5041 (class 0 OID 49403)
+-- Dependencies: 220
+-- Data for Name: author; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.author (author_id, last_name, first_name, country) FROM stdin;
+1	Толстой	Лев	Россия
+2	Достоевский	Федор	Россия
+3	Пушкин	Александр	Россия
+4	Оруэлл	Джордж	Великобритания
+5	Роулинг	Джоан	Великобритания
+6	Толкин	Джон	Великобритания
+7	Хемингуэй	Эрнест	США
+8	Кинг	Стивен	США
+9	Маркес	Габриэль	Колумбия
+10	Мураками	Харуки	Япония
+\.
+
+
+--
+-- TOC entry 5043 (class 0 OID 49415)
+-- Dependencies: 222
+-- Data for Name: book; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.book (book_id, author_id, title, isbn, publish_year, genre) FROM stdin;
+1	1	Война и мир	978-5-04-1160001	1869	Роман
+2	2	Преступление и наказание	978-5-04-1160002	1866	Роман
+3	3	Евгений Онегин	978-5-04-1160003	1833	Поэзия
+4	4	1984	978-5-04-1160004	1949	Антиутопия
+5	4	Скотный двор	978-5-04-1160005	1945	Повесть
+6	5	Гарри Поттер и философский камень	978-5-04-1160006	1997	Фэнтези
+7	6	Властелин колец	978-5-04-1160007	1954	Фэнтези
+8	7	Старик и море	978-5-04-1160008	1952	Повесть
+9	8	Оно	978-5-04-1160009	1986	Ужасы
+10	8	Сияние	978-5-04-1160010	1977	Ужасы
+11	9	Сто лет одиночества	978-5-04-1160011	1967	Магический реализм
+12	10	Норвежский лес	978-5-04-1160012	1987	Роман
+13	1	Анна Каренина	978-5-04-1160013	1877	Роман
+14	2	Идиот	978-5-04-1160014	1869	Роман
+15	3	Капитанская дочка	978-5-04-1160015	1836	Повесть
+\.
+
+
+--
+-- TOC entry 5047 (class 0 OID 49448)
+-- Dependencies: 226
+-- Data for Name: loan; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.loan (loan_id, book_id, reader_id, loaned_at, due_date, returned_at) FROM stdin;
+1	1	1	2024-11-01	2024-11-15	2024-11-14
+2	2	1	2024-11-16	2024-11-30	2024-11-29
+3	4	2	2024-11-05	2024-11-19	2024-11-18
+4	6	3	2024-11-10	2024-11-24	\N
+5	7	3	2024-11-12	2024-11-26	2024-11-25
+6	9	4	2024-10-20	2024-11-03	2024-11-10
+7	11	5	2024-11-02	2024-11-16	2024-11-15
+8	12	5	2024-11-18	2024-12-02	\N
+9	1	6	2024-10-01	2024-10-15	2024-10-14
+10	3	7	2024-11-20	2024-12-04	\N
+11	5	8	2024-11-21	2024-12-05	\N
+12	8	9	2024-11-22	2024-12-06	\N
+13	10	10	2024-11-25	2024-12-09	\N
+14	13	2	2024-11-26	2024-12-10	\N
+15	14	4	2024-11-27	2024-12-11	\N
+\.
+
+
+--
+-- TOC entry 5045 (class 0 OID 49432)
+-- Dependencies: 224
+-- Data for Name: reader; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.reader (reader_id, last_name, first_name, email, phone, registered_at) FROM stdin;
+1	Иванов	Иван	ivan@mail.ru	+79001112233	2026-12-06
+2	Петрова	Мария	maria@mail.ru	+79004445566	2026-12-06
+3	Сидоров	Алексей	alex@mail.ru	+79007778899	2026-12-06
+4	Смирнова	Анна	anna@mail.ru	+79001231234	2026-12-06
+5	Кузнецов	Дмитрий	dmitry@mail.ru	+79005675678	2026-12-06
+6	Попова	Елена	elena@mail.ru	+79009099090	2026-12-06
+7	Васильев	Олег	oleg@mail.ru	+79003453456	2026-12-06
+8	Соколова	Татьяна	tatiana@mail.ru	+79007897890	2026-12-06
+9	Михайлов	Сергей	sergey@mail.ru	+79001122334	2026-12-06
+10	Новикова	Ольга	olga@mail.ru	+79004455667	2026-12-06
+\.
+
+
+--
+-- TOC entry 5053 (class 0 OID 0)
+-- Dependencies: 219
+-- Name: author_author_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.author_author_id_seq', 10, true);
+
+
+--
+-- TOC entry 5054 (class 0 OID 0)
+-- Dependencies: 221
+-- Name: book_book_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.book_book_id_seq', 15, true);
+
+
+--
+-- TOC entry 5055 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: loan_loan_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.loan_loan_id_seq', 15, true);
+
+
+--
+-- TOC entry 5056 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: reader_reader_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.reader_reader_id_seq', 10, true);
+
+
+--
+-- TOC entry 4876 (class 2606 OID 49412)
+-- Name: author author_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.author
+    ADD CONSTRAINT author_pkey PRIMARY KEY (author_id);
+
+
+--
+-- TOC entry 4878 (class 2606 OID 49429)
+-- Name: book book_isbn_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.book
+    ADD CONSTRAINT book_isbn_key UNIQUE (isbn);
+
+
+--
+-- TOC entry 4880 (class 2606 OID 49427)
+-- Name: book book_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.book
+    ADD CONSTRAINT book_pkey PRIMARY KEY (book_id);
+
+
+--
+-- TOC entry 4889 (class 2606 OID 49457)
+-- Name: loan loan_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.loan
+    ADD CONSTRAINT loan_pkey PRIMARY KEY (loan_id);
+
+
+--
+-- TOC entry 4883 (class 2606 OID 49446)
+-- Name: reader reader_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.reader
+    ADD CONSTRAINT reader_email_key UNIQUE (email);
+
+
+--
+-- TOC entry 4885 (class 2606 OID 49444)
+-- Name: reader reader_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.reader
+    ADD CONSTRAINT reader_pkey PRIMARY KEY (reader_id);
+
+
+--
+-- TOC entry 4881 (class 1259 OID 57616)
+-- Name: idx_book_author; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_book_author ON public.book USING btree (author_id);
+
+
+--
+-- TOC entry 4886 (class 1259 OID 57617)
+-- Name: idx_loan_book; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_loan_book ON public.loan USING btree (book_id);
+
+
+--
+-- TOC entry 4887 (class 1259 OID 57618)
+-- Name: idx_loan_reader; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_loan_reader ON public.loan USING btree (reader_id);
+
+
+--
+-- TOC entry 4890 (class 2606 OID 57596)
+-- Name: book fk_book_author; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.book
+    ADD CONSTRAINT fk_book_author FOREIGN KEY (author_id) REFERENCES public.author(author_id);
+
+
+--
+-- TOC entry 4891 (class 2606 OID 57601)
+-- Name: loan fk_loan_book; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.loan
+    ADD CONSTRAINT fk_loan_book FOREIGN KEY (book_id) REFERENCES public.book(book_id);
+
+
+--
+-- TOC entry 4892 (class 2606 OID 57606)
+-- Name: loan fk_loan_reader; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.loan
+    ADD CONSTRAINT fk_loan_reader FOREIGN KEY (reader_id) REFERENCES public.reader(reader_id);
+
+
+-- Completed on 2026-12-06 17:59:48
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict R5DvIshj6vedBTBpIR70FoLZ6dcUadnDCzHPQZLU1K2aVXG1T2BysYZdIR3xa04
+
