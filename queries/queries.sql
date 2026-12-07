@@ -68,3 +68,9 @@ JOIN reader r ON l.reader_id = r.reader_id
 JOIN book b ON l.book_id = b.book_id
 WHERE l.returned_at > l.due_date
 ORDER BY days_late DESC;
+
+-- Проверка индексов
+
+EXPLAIN ANALYZE SELECT title FROM book WHERE author_id = 1;
+EXPLAIN ANALYZE SELECT * FROM loan WHERE book_id = 5;
+EXPLAIN ANALYZE SELECT * FROM loan WHERE reader_id = 2;
