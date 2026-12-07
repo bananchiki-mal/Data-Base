@@ -34,17 +34,29 @@ CREATE TABLE loan (
 
 -- Связи
 
-ALTER TABLE book 
+ALTER TABLE book
 ADD CONSTRAINT fk_book_author
-FOREIGN KEY (author_id) REFERENCES author(author_id); 
+FOREIGN KEY (author_id) REFERENCES author(author_id)
+ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE loan 
+ALTER TABLE loan
 ADD CONSTRAINT fk_loan_book
-FOREIGN KEY (book_id) REFERENCES book(book_id); 
+FOREIGN KEY (book_id) REFERENCES book(book_id)
+ON DELETE CASCADE ON UPDATE CASCADE;
 
 ALTER TABLE loan
 ADD CONSTRAINT fk_loan_reader
-FOREIGN KEY (reader_id) REFERENCES reader(reader_id); 
+FOREIGN KEY (reader_id) REFERENCES reader(reader_id)
+ON DELETE CASCADE ON UPDATE CASCADE;
+
+--Запрет пересечения
+
+ALTER TABLE loan 
+ADD CONSTRAINT ex_loan_overlap 
+EXCLUDE USING gist (
+    book_id WITH =, 
+    daterange(loaned_at, due_date) WITH &&
+);
 
 -- Проверка на правильную дату
 
@@ -61,4 +73,3 @@ CHECK (returned_at IS NULL OR returned_at >= loaned_at);
 CREATE INDEX idx_book_author ON book(author_id);
 CREATE INDEX idx_loan_book ON loan(book_id);
 CREATE INDEX idx_loan_reader ON loan(reader_id);
-
