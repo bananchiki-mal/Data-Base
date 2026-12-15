@@ -6,10 +6,11 @@ LIMIT 5;
 
 -- Выборка всех книг с жанром «Роман», отсортированных по названию
 
-SELECT title, publish_year, genre
-FROM book
-WHERE genre = 'Роман'
-ORDER BY title;
+SELECT b.title, b.publish_year, g.name AS genre
+FROM book b
+JOIN genre g ON b.genre_id = g.genre_id
+WHERE g.name = 'Роман'
+ORDER BY b.title;
 
 -- Вывод уникальных стран авторов
 
@@ -84,3 +85,10 @@ ORDER BY days_late DESC;
 EXPLAIN ANALYZE SELECT title FROM book WHERE author_id = 1;
 EXPLAIN ANALYZE SELECT loan_id FROM loan WHERE book_id = 5;
 EXPLAIN ANALYZE SELECT loan_id FROM loan WHERE reader_id = 2;
+EXPLAIN ANALYZE SELECT title FROM book WHERE genre_id = 1;
+EXPLAIN ANALYZE SELECT title FROM book WHERE publisher_id = 1;
+
+
+
+
+
