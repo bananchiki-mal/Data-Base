@@ -1,24 +1,38 @@
 erDiagram
     AUTHOR ||--o{ BOOK : writes
+    GENRE ||--o{ BOOK : classifies
+    PUBLISHER ||--o{ BOOK : publishes
     BOOK ||--o{ LOAN : "is loaned"
     READER ||--o{ LOAN : borrows
-    
+
     AUTHOR {
         bigint author_id PK
         text last_name
         text first_name
         text country
     }
-    
+
+    GENRE {
+        bigint genre_id PK
+        text name UK
+    }
+
+    PUBLISHER {
+        bigint publisher_id PK
+        text name UK
+        text city
+    }
+
     BOOK {
         bigint book_id PK
         bigint author_id FK
+        bigint genre_id FK
+        bigint publisher_id FK
         text title
         text isbn UK
         integer publish_year
-        text genre
     }
-    
+
     READER {
         bigint reader_id PK
         text last_name
@@ -27,7 +41,7 @@ erDiagram
         text phone
         date registered_at
     }
-    
+
     LOAN {
         bigint loan_id PK
         bigint book_id FK
